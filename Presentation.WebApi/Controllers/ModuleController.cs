@@ -27,10 +27,9 @@ namespace Presentation.WebApi.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetUserModules()
+        public async Task<IActionResult> GetUserModules([FromQuery] GetUserModulesQuery query)
         {
-            var q = new GetUserModulesQuery { UserId = User.GetUserId() };
-            return Ok(await Mediator.Send(q));
+            return Ok(await Mediator.Send(query));
         }
 
         [HttpPost]

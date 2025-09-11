@@ -16,8 +16,8 @@ namespace Infrastructure.Security.Persistence.InitialData
         {
             public const string SuperAdmin = "Administrador principal";
             public const string Administrador = "Administrator";
-            public const string Tecnico = "Técnico";
-            public const string Secretaria = "Secretaria";
+            public const string Usuario = "Usuario";
+            //public const string Secretaria = "Secretaria";
         }
         public static void Initialize(ApplicationDbContext context)
         {
@@ -327,19 +327,19 @@ namespace Infrastructure.Security.Persistence.InitialData
 
             var rolTecnico = new ApplicationRole()
             {
-                Name = Rols.Tecnico,
-                NormalizedName = Rols.Tecnico,
+                Name = Rols.Usuario,
+                NormalizedName = Rols.Usuario,
             };
 
             CreateRol(context, rolTecnico);
 
-            var rolSecretaria = new ApplicationRole()
-            {
-                Name = Rols.Secretaria,
-                NormalizedName = Rols.Secretaria,
-            };
+            //var rolSecretaria = new ApplicationRole()
+            //{
+            //    Name = Rols.Secretaria,
+            //    NormalizedName = Rols.Secretaria,
+            //};
 
-            CreateRol(context, rolSecretaria);
+            //CreateRol(context, rolSecretaria);
 
             context.SaveChanges();
         }
@@ -356,7 +356,7 @@ namespace Infrastructure.Security.Persistence.InitialData
 
         private static void CreateUsers(ApplicationDbContext context)
         {
-            CreateUser(context, "jorge.mm@gmial.com", Rols.SuperAdmin, "123456789", Rols.SuperAdmin);
+            CreateUser(context, "jorge.mm@gmail.com", Rols.SuperAdmin, "123456789", Rols.SuperAdmin);
         }
 
         private static void CreateUser(ApplicationDbContext context, string email, string nombre, string password, string rolName)
@@ -439,256 +439,80 @@ namespace Infrastructure.Security.Persistence.InitialData
             var create = context.Actions.Where(x => x.Name == "Create").ToList();
             var update = context.Actions.Where(x => x.Name == "Update").ToList();
             var remove = context.Actions.Where(x => x.Name == "Remove").ToList();
+
             var all = context.Actions.ToList();
 
             if (!context.Modules.Any())
             {
-                Module home = new Module { Name = "Inicio", Code = "1", Route = "/" };
-                Module orders = new Module { Name = "Taller de reparaciones", Code = "2", Route = "/orders" };
-                Module tienda = new Module { Name = "Tienda", Code = "3", Route = "" };
-                
-                Module admin = new Module { Name = "Administración", Code = "4", Route = "" };
-                Module seguridad = new Module { Name = "Seguridad", Code = "5", Route = "" };
-                Module terms = new Module { Name = "Políticas y plantillas", Code = "6", Route = "/terms" };
+                Module managment = new Module { Name = "Administración", Code = "1", Route = "" };
+                Module users = new Module { Name = "Usuarios", Code = "2", Route = "/users" };
+                Module peds = new Module { Name = "Pedidos", Code = "3", Route = "/orders" };
 
-                Module almacenes = new Module { Name = "Inventario", Code = "7", Route = "" };
-                Module finanzas = new Module { Name = "Finanzas", Code = "8", Route = "" };
-                Module stats = new Module { Name = "Estadísticas", Code = "9", Route = "" };
-
-                Module branchs = new Module { Name = "Sucursales", Code = "10", Route = "/branchs" };
 
                 context.Modules.AddRange(new List<Module>
                 {
-                    home,branchs, orders, tienda, admin, finanzas, stats, almacenes, seguridad, terms
+                    /*home,store, about, help, servicios, cart, */managment, users, peds
                 });
 
                 context.SaveChanges();
 
 
-                // Permissions assigment
-                AssignModulePermisions(context, home, view);
-                AssignModulePermisions(context, orders, all);
-                AssignModulePermisions(context, tienda, view);
-                AssignModulePermisions(context, admin, view);
-                AssignModulePermisions(context, finanzas, view);
-                AssignModulePermisions(context, stats, view);
-                AssignModulePermisions(context, almacenes, view);
-                AssignModulePermisions(context, seguridad, all);
-                AssignModulePermisions(context, terms, all);
-                AssignModulePermisions(context, branchs, all);
+                AssignModulePermisions(context, managment, view);
+                AssignModulePermisions(context, users, all);
+                AssignModulePermisions(context, peds, view);
 
-                // ==================== MÓDULOS DE TIENDA ====================
-                var dashboardVentas = new Module
+
+                var subMod1 = new Module
                 {
-                    Name = "Dashboard de Ventas",
-                    Code = "31",
-                    Route = "/stock/stats",
-                    ParentModuleId = tienda.Id
-                };
-                var puntoDeVenta = new Module
-                {
-                    Name = "Punto de Venta (POS)",
-                    Code = "32",
-                    Route = "/stock/sale",
-                    ParentModuleId = tienda.Id
+                    Name = "Servicios",
+                    Code = "11",
+                    Route = "/managment/services",
+                    ParentModuleId = managment.Id
                 };
 
-                // =============== MÓDULOS DE ALMACENES ===============
-                var productsCats = new Module
+
+                var subMod2 = new Module
                 {
                     Name = "Categorías",
-                    Code = "75",
-                    Route = "/categories",
-                    ParentModuleId = almacenes.Id
+                    Code = "12",
+                    Route = "/managment/categories",
+                    ParentModuleId = managment.Id
                 };
 
-                var catalogoProductos = new Module
+
+                var subMod3 = new Module
                 {
-                    Name = "Catálogo de Productos",
-                    Code = "71",
-                    Route = "/productos",
-                    ParentModuleId = almacenes.Id
+                    Name = "Productos",
+                    Code = "13",
+                    Route = "/managment/products",
+                    ParentModuleId = managment.Id
                 };
 
-                var warehouses = new Module
+                var subMod4 = new Module
                 {
-                    Name = "Almacenes",
-                    Code = "72",
-                    Route = "/warehouses",
-                    ParentModuleId = almacenes.Id
+                    Name = "Secciones",
+                    Code = "14",
+                    Route = "/managment/sections",
+                    ParentModuleId = managment.Id
                 };
 
-                var inventories = new Module
-                {
-                    Name = "Gestión de inventarios",
-                    Code = "73",
-                    Route = "/warehouses/inventories",
-                    ParentModuleId = almacenes.Id
-                };
-
-                //var movs = new Module
-                //{
-                //    Name = "Moviminetos",
-                //    Code = "74",
-                //    Route = "/warehouses/movements",
-                //    ParentModuleId = almacenes.Id
-                //};
-
-                // =============== MÓDULOS DE ADMINISTRACIÓN ===============
-                var gestionProveedores = new Module
-                {
-                    Name = "Gestión de Proveedores",
-                    Code = "41",
-                    Route = "/providers",
-                    ParentModuleId = admin.Id
-                };
-
-
-                var gestionClientes = new Module
-                {
-                    Name = "Gestión de Clientes",
-                    Code = "43",
-                    Route = "/customers",
-                    ParentModuleId = admin.Id
-                };
-                var tallerReparaciones = new Module
-                {
-                    Name = "Servicios de reparación",
-                    Code = "44",
-                    Route = "/services",
-                    ParentModuleId = admin.Id
-                };
-
-
-                // ================ MÓDULOS DE SEGURIDAD ================
-                var gestionRoles = new Module
-                {
-                    Name = "Gestión de Roles",
-                    Code = "51",
-                    Route = "/rols",
-                    ParentModuleId = seguridad.Id
-                };
-                var usuariosYPermisos = new Module
-                {
-                    Name = "Usuarios y Permisos",
-                    Code = "52",
-                    Route = "/users",
-                    ParentModuleId = seguridad.Id
-                };
-
-                // ================ MÓDULOS DE FINANZAS ================
-                var divisasYTiposCambio = new Module
-                {
-                    Name = "Tipos de divisas",
-                    Code = "81",
-                    Route = "/currencies",
-                    ParentModuleId = finanzas.Id
-                };
-
-                var cuentas = new Module
-                {
-                    Name = "Cuentas",
-                    Code = "82",
-                    Route = "/accounts",
-                    ParentModuleId = finanzas.Id
-                };
-
-                var gastos = new Module
-                {
-                    Name = "Gestión de gastos",
-                    Code = "83",
-                    Route = "/expenses",
-                    ParentModuleId = finanzas.Id
-                };
-
-                var salarios = new Module
-                {
-                    Name = "Pago de salarios",
-                    Code = "84",
-                    Route = "/salaries",
-                    ParentModuleId = finanzas.Id
-                };
-
-                // ================ MÓDULOS DE ESTADISTICAS ================
-                var ipvs = new Module
-                {
-                    Name = "IPV",
-                    Code = "91",
-                    Route = "/stats/ipvs",
-                    ParentModuleId = stats.Id
-                };
-
-                var allstats = new Module
-                {
-                    Name = "Ingresos",
-                    Code = "92",
-                    Route = "/stats/allstats",
-                    ParentModuleId = stats.Id
-                };
-
-                //var egresos = new Module
-                //{
-                //    Name = "Egresos",
-                //    Code = "93",
-                //    Route = "/stats/expenses",
-                //    ParentModuleId = stats.Id
-                //};
 
                 // Agregar todos los módulos al contexto
                 context.Modules.AddRange(new List<Module>
                 {
-                    dashboardVentas,
-                    puntoDeVenta,
-                    gestionProveedores,
-                    productsCats,
-                    catalogoProductos,
-                    warehouses,
-                    inventories,
-                   // movs,
-                    gestionClientes,
-                    tallerReparaciones,
-                    divisasYTiposCambio,
-                    gestionRoles,
-                    usuariosYPermisos,
-                    cuentas,
-                    ipvs,
-                    allstats,
-                    gastos,
-                    salarios,
-                    //egresos,
+                    subMod1,
+                    subMod2,
+                    subMod4,
+                    subMod3
                 });
                 context.SaveChanges();
 
                 // Permissions assigment
-                AssignModulePermisions(context, dashboardVentas, view);
-                AssignModulePermisions(context, dashboardVentas, create);
-                AssignModulePermisions(context, puntoDeVenta, all);
-                AssignModulePermisions(context, gestionProveedores, all);
-                AssignModulePermisions(context, productsCats, all);
-                AssignModulePermisions(context, catalogoProductos, all);
-                AssignModulePermisions(context, gestionClientes, all);
-                AssignModulePermisions(context, tallerReparaciones, all);
-                AssignModulePermisions(context, divisasYTiposCambio, all);
-                AssignModulePermisions(context, gestionRoles, all);
-                AssignModulePermisions(context, usuariosYPermisos, all);
-                AssignModulePermisions(context, warehouses, all);
-               // AssignModulePermisions(context, movs, all);
-                AssignModulePermisions(context, inventories, all);
-                AssignModulePermisions(context, cuentas, all);
-                AssignModulePermisions(context, ipvs, all);
-                AssignModulePermisions(context, allstats, all);
-                AssignModulePermisions(context, gastos, all);
-                AssignModulePermisions(context, salarios, all);
-                //AssignModulePermisions(context, egresos, all);
+                AssignModulePermisions(context, subMod1, all);
+                AssignModulePermisions(context, subMod2, all);
+                AssignModulePermisions(context, subMod3, all);
+                AssignModulePermisions(context, subMod4, all);
             }
-
-            //// Resolving other modules
-            //Module module = CreateModule(context, 0, "Gestión de clientes", "10", "/customers");
-            //if (module != null)
-            //{
-            //    context.Modules.Add(module);
-            //    AssignModulePermisions(context, module, all);
-            //}
         }
 
         private static void AssignModulePermisions(ApplicationDbContext context, Module module, List<Action> actions)
@@ -765,53 +589,17 @@ namespace Infrastructure.Security.Persistence.InitialData
                     }
                 }
 
-                else if (rol.Name == Rols.Tecnico)
+                else if (rol.Name == Rols.Usuario)
                 {
                     var perms = context.RolPermissions.Where(x => x.Role == rol);
 
                     if (!perms.Any())
                     {
                         var tecPerms = context.Permissions.Where(p =>
-                        p.Module.Code == "1" ||
-                        p.Module.Code == "2" ||
-                        p.Module.Code == "3" ||
-                        p.Module.Code == "4" ||
-                        p.Module.Code == "43" ||
-                        p.Module.Code == "9" ||
-                        p.Module.Code == "91" ||
-                        p.Module.Code == "92" ||
-                        p.Module.Code == "93" ||
-                        p.Module.Code == "31" ||
-                        p.Module.Code == "32" ||
-                        p.Module.Code == "8" ||
-                        p.Module.Code == "83"
+                        p.Module.Code == "3"
                         ).ToList();
 
                         foreach (var perm in tecPerms)
-                        {
-                            context.RolPermissions.Add(new RolPermission()
-                            {
-                                Permission = perm,
-                                Role = rol
-                            });
-                        }
-                    }
-                }
-                //else if (rol.Name == Rols.Secretaria)
-                else 
-                {
-                    var secPerms = context.RolPermissions.Where(x => x.Role == rol);
-
-                    if (!secPerms.Any())
-                    {
-                        var texPerms = context.Permissions.Where(p =>
-                        p.Module.Code == "1" ||
-                        p.Module.Code == "3" ||
-                        p.Module.Code == "31" ||
-                        p.Module.Code == "32"
-                        ).ToList();
-
-                        foreach (var perm in texPerms)
                         {
                             context.RolPermissions.Add(new RolPermission()
                             {

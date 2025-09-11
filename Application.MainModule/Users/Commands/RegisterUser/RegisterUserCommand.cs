@@ -11,13 +11,13 @@ using Domain.MainModule.Entities.Identity;
 
 namespace Application.MainModule.Users.Commands.RegisterUser
 {
-    public record RegisterUserCommand: IRequest<int>
+    public record RegisterUserCommand : IRequest<int>
     {
         public string FrirtName { get; set; }
         public string LastName { get; set; }
         public string Email { get; set; }
         public string Password { get; set; }
-        public int BranchId { get; set; }
+        public int? BranchId { get; set; }
         public IList<int> RolesIds { get; set; }
     }
 
@@ -50,17 +50,19 @@ namespace Application.MainModule.Users.Commands.RegisterUser
         {
             var passHascher = new PasswordHasher<ApplicationUser>();
 
+            var branchId = request.BranchId.HasValue ? request.BranchId : _context.Branches.FirstOrDefault().Id;
+
             var user = new ApplicationUser()
             {
                 UserName = request.Email,
                 FirtsName = request.FrirtName,
-                LastName = "",
+                LastName = request.LastName,
                 NormalizedUserName = request.Email,
                 Email = request.Email,
                 NormalizedEmail = request.Email,
                 EmailConfirmed = true,
                 SecurityStamp = Guid.NewGuid().ToString(),
-                BranchId = request.BranchId
+                BranchId = branchId
             };
 
             var result = await _userManager.CreateAsync(user, request.Password);
@@ -72,17 +74,23 @@ namespace Application.MainModule.Users.Commands.RegisterUser
                    x.Type == ConfigurationType.Application &&
                    x.Key == "UrlFrontend");
 
-                foreach (var rolId in request.RolesIds) {
-                    var rol = await _roleManager.FindByIdAsync(rolId.ToString());
-                    if (rol != null)
-                        await _userManager.AddToRoleAsync(user,rol.Name);
-                }
+            if (!request.RolesIds.Any())
+            {
+                request.RolesIds.Add(_context.LocalRoles.Where(x => x.Name == "Usuario").FirstOrDefault().Id);
+            }
 
-                //if (server == null) throw new UnconfiguredServiceExecption(
-                //    string.Format("The parameter {0} has not been configured.", "UrlFrontend"));
+            foreach (var rolId in request.RolesIds)
+            {
+                var rol = await _roleManager.FindByIdAsync(rolId.ToString());
+                if (rol != null)
+                    await _userManager.AddToRoleAsync(user, rol.Name);
+            }
 
-                var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
-                var formatToken = Base64UrlEncoder.Encode(token);
+            //if (server == null) throw new UnconfiguredServiceExecption(
+            //    string.Format("The parameter {0} has not been configured.", "UrlFrontend"));
+
+            var token = await _userManager.GenerateEmailConfirmationTokenAsync(user);
+            var formatToken = Base64UrlEncoder.Encode(token);
             var urlController = /*_urlHelper.Action("Activate", new { token = formatToken, email = user.Email });*/ "";
 
             //var confirmationLink = $"{server.Value}{urlController}";
